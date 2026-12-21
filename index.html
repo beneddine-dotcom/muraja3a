@@ -8,7 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'none'}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 :root{--main:#075466;--accent:#d66036;--band:#ebf3f6;--bg:#f7f4ee;--card:#fff;--ink:#1d2b30;--soft:#d0dbe1;--ok:#16653d;--bad:#b3261e;--shadow:0 6px 22px rgba(7,84,102,.10);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--main:#5cc3d6;--accent:#f08a5d;--band:#16282e;--bg:#0f1a1e;--card:#18262b;--ink:#e6eef0;--soft:#2c3f46;--ok:#59d08c;--bad:#ff8b80;--shadow:0 6px 22px rgba(0,0,0,.35)}}
@@ -23,6 +22,8 @@ button{font:inherit;cursor:pointer;border:1px solid var(--soft);background:var(-
 button:hover{border-color:var(--main);transform:translateY(-1px)}
 button.on,button.pri{background:var(--main);color:#fff;border-color:var(--main)}
 button.pri{background:var(--accent);border-color:var(--accent)}
+.bar a.pri{font:inherit;border-radius:12px;padding:4px 14px;background:var(--accent);color:#fff;text-decoration:none;transition:.2s}
+.bar a.pri:hover{transform:translateY(-1px);filter:brightness(1.08)}
 main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
 .cover{text-align:center;background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:38px 20px;margin-bottom:26px;border:1px solid var(--soft);animation:rise .7s both}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
@@ -69,7 +70,7 @@ body.print .bar{display:none}
   <button data-f="tf">صحيح أو خطأ</button>
   <button id="showAll">إظهار الإجابات</button>
   <button id="theme" title="الوضع الليلي">🌓</button>
-  <button id="pdf" class="pri">⬇ تحميل PDF</button>
+  <a id="pdf" class="pri" href="muraja3a_fasl1_juz2.pdf" download="muraja3a_fasl1_juz2.pdf">⬇ تحميل PDF</a>
 </div>
 <main id="book">
   <section class="cover" id="cover">
@@ -168,20 +169,8 @@ $('#showAll').onclick=e=>{const on=document.body.classList.toggle('all');e.targe
 // الوضع الليلي
 $('#theme').onclick=()=>{const h=document.documentElement,dark=getComputedStyle(h).getPropertyValue('--bg').trim()==='#0f1a1e';h.dataset.theme=dark?'light':'dark';};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3200);}
-// تحميل PDF
-let dl=null; (async()=>{try{dl=await claude.use('downloads');}catch(e){dl=null}if(!dl)$('#pdf').classList.add('hide');})();
-$('#pdf').onclick=async()=>{
-  if(!window.html2pdf){toast('مكتبة PDF لم تُحمّل بعد، أعد المحاولة بعد لحظة');return;}
-  const btn=$('#pdf'); btn.textContent='… جارٍ الإنشاء'; btn.disabled=true;
-  document.querySelectorAll('.hide').forEach(e=>e.dataset.h='1'); document.querySelectorAll('.hide').forEach(e=>e.classList.remove('hide'));
-  document.body.classList.add('print'); await typeset(); await new Promise(r=>setTimeout(r,400));
-  try{
-    const blob=await html2pdf().set({margin:[10,8,10,8],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.q','.cover']}}).from($('#book')).outputPdf('blob');
-    await dl.save({filename:'muraja3a_fasl1_juz2.pdf',data:blob});
-  }catch(e){ if(e&&e.code!=='declined')toast('تعذّر إنشاء الملف، حاول مرة أخرى'); }
-  document.body.classList.remove('print'); document.querySelectorAll('[data-h]').forEach(e=>{e.classList.add('hide');delete e.dataset.h;});
-  btn.textContent='⬇ تحميل PDF'; btn.disabled=false;
-};
 </script>
 </body>
 </html>
+
+
